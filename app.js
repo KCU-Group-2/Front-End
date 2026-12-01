@@ -1165,13 +1165,19 @@ function bindResourceCards() {
       busy = true;
       button.disabled = true;
       const errorNode = button.parentElement.querySelector('[role="alert"]');
-      errorNode.textContent = '';
+      if (errorNode) errorNode.textContent = '';
       try {
         await api('/resources/' + route(resource.id) + '/unlock', {method: 'POST'});
         busy = false;
         if (button.isConnected) go('resource/' + route(resource.id));
         toast('자료가 잠금 해제되었습니다.');
-      } catch (error) { errorNode.textContent = error.message; }
+      } catch (error) {
+        if (errorNode) {
+          errorNode.textContent = error.message;
+        } else {
+          toast(error.message);
+        }
+      }
       finally { busy = false; button.disabled = false; }
     };
   });
