@@ -596,12 +596,16 @@ async function showCourses() {
 // Reusable resource row used on a Course Detail page.
 function resourceRow(r) {
   const locked = r.locked === true;
+  const course = r.showCourse ? courseBy(r.course_id) : null;
+  const courseLabel = course ? code(course) : '';
+
   return `<article class="resource resource-card"
       onclick="if (!event.target.closest('button, a')) location.hash='resource/${route(r.id)}'"
       style="cursor:pointer;">
     <div class="resource-card-heading">
       <div class="grow">
-        <h3 class="resource-title">
+      ${courseLabel ? `<div class="library-course-code">${esc(courseLabel)}</div>` : ''}
+      <h3 class="resource-title">
           ${r.hideLockTag ? '' : `
             <span class="tag resource-lock-tag ${locked ? 'amber' : 'green'}">
               ${locked ? `
@@ -641,7 +645,8 @@ function libraryPage() {
         ${rows.map(r => resourceRow({
           ...r,
           locked: false,
-          hideLockTag: true
+          hideLockTag: true,
+          showCourse: true
         })).join('') || `<div class="empty">${empty}</div>`}
       </div>
     </section>
