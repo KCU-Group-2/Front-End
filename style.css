@@ -1439,13 +1439,1094 @@ nav,
   margin: 0;
 }
 
-@media (max-width: 850px) {
-  .library-sections {
-    grid-template-columns: 1fr;
-  }
-}
-
 .page-heading .btn {
   transform: translateY(9px);
 }
 
+.resource-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 125px;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.resource-toolbar .search {
+  margin: 0;
+}
+
+#resource-sort {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #dde2ea;
+  border-radius: 12px;
+  background: #fff;
+  color: #17191d;
+  font: inherit;
+  cursor: pointer;
+
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23626975' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+@media (max-width: 700px) {
+  .resource-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  #resource-sort {
+    width: 100%;
+  }
+}
+
+#add-course-form .btn {
+  display: block;
+  margin: 30px auto 0;
+}
+
+#signup-form h2 {
+  margin-bottom: 22px;
+}
+
+#signup-form label {
+  display: block;
+  margin-top: 18px;
+  margin-bottom: 7px;
+}
+
+#signup-form label:first-of-type {
+  margin-top: 0;
+}
+
+#signup-form input {
+  width: 100%;
+  margin: 0;
+}
+
+#signup-form .btn {
+  display: block;
+  margin: 24px auto 0;
+  min-width: 140px;
+}
+
+#signup-form .field {
+  margin-top: 22px;
+}
+
+#login-form label {
+  display: block;
+  margin-top: 18px;
+  margin-bottom: 7px;
+}
+
+#login-form label:first-of-type {
+  margin-top: 0;
+}
+
+#login-form input {
+  width: 100%;
+  margin: 0;
+}
+
+#login-form .btn {
+  display: block;
+  margin: 24px auto 0;
+}
+
+#login-form .field {
+  margin-top: 22px;
+}
+
+/* ===== Account Modal ===== */
+
+#dialog {
+  position: fixed;
+}
+
+/* 오른쪽 상단 X 버튼 */
+.account-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+
+  color: #78808e;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.account-close:hover {
+  background: #f2f3f5;
+  color: #17191d;
+}
+
+/* 오른쪽 하단 로그아웃 버튼 */
+.account-logout {
+  display: block;
+  margin: 24px 0 0 auto;
+  padding: 10px 18px;
+
+  border: 1px solid #f0c8c8;
+  border-radius: 10px;
+  background: #fff1f1;
+
+  color: #c90010;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-logout:hover {
+  background: #ffe0e0;
+}
+
+/* ===== Account modal history section ===== */
+
+.account-history {
+  margin-top: 22px;
+  padding: 18px 18px 10px;
+  border: 1px solid #eceff3;
+  border-radius: 16px;
+  background: #f8f9fb;
+}
+
+.account-history h3 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #17191d;
+}
+
+.point-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  min-width: 300px;
+  background: white;
+  border: 1px solid #eceff3;
+  border-radius: 12px;
+}
+
+.point-log li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.point-log li:last-child {
+  border-bottom: 0;
+}
+
+.point-log small {
+  display: block;
+  color: #7a8190;
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+/* Resource detail - center unlock button */
+
+.resource-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.resource-lock-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+}
+
+/* ===== Chatbot Header Buttons ===== */
+
+.chatbot-header {
+  align-items: flex-start;
+}
+
+.chatbot-header > .chatbot-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.chatbot-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  padding: 7px 10px;
+  border: 1px solid #dfe3ea;
+  border-radius: 8px;
+  background: white;
+
+  color: #626975;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chatbot-reset:hover {
+  background: #f0f3f8;
+  color: #3f5f9f;
+}
+
+.chatbot-reset:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chatbot-actions .chatbot-close {
+  width: 32px;
+  height: 32px;
+  font-size: 24px;
+}
+/* Hide chatbot input scrollbar */
+
+.chat-form textarea {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.chat-form textarea::-webkit-scrollbar {
+  display: none;
+}
+
+/* =========================
+   Mobile Navigation
+   ========================= */
+
+.brand-mobile,
+.account-mobile,
+.mobile-menu-toggle,
+.mobile-account-card {
+  display: none;
+}
+
+@media (max-width: 1200px) {
+
+  .header {
+    position: relative;
+    height: 64px;
+    min-height: 64px;
+    padding: 0 18px;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+
+  .brand-desktop,
+  .account-desktop {
+    display: none;
+  }
+
+  .brand-mobile {
+    display: inline-block;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -2px;
+  }
+
+  .brand-mobile > span {
+    color: #d93f45;
+  }
+
+  .account {
+    margin-left: auto;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .account-mobile {
+    display: block;
+    max-width: 155px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #account-button {
+    padding: 8px 12px;
+    font-size: 13px;
+    border-radius: 14px;
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+    padding: 0;
+
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #17191d;
+    flex-shrink: 0;
+  }
+
+  .mobile-menu-toggle:hover {
+    background: #f2f3f5;
+  }
+
+  /* 기본적으로 메뉴 숨김 */
+  .header .nav {
+    display: none;
+    position: absolute;
+
+    top: 100%;
+    left: 0;
+    right: 0;
+
+    width: 100%;
+    margin: 0;
+    padding: 16px 18px;
+
+    background: white;
+    border-bottom: 1px solid #e5e6eb;
+    box-shadow: 0 12px 24px #00000012;
+
+    flex-direction: column;
+    gap: 4px;
+    z-index: 900;
+
+    max-height: 75dvh;
+    overflow-y: auto;
+  }
+
+  .header.menu-open .nav {
+    display: flex;
+  }
+
+  .header .nav a {
+    padding: 13px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    transform: none;
+    margin: 0;
+  }
+
+  .header .nav a.active {
+    background: #fff1f1;
+    color: #c90010;
+  }
+
+  .header .nav a.active::after {
+    display: none;
+  }
+
+  /* 메뉴 내부 전체 이름 및 포인트 */
+  .mobile-account-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 10px;
+
+    border: 1px solid #eceff3;
+    border-radius: 12px;
+    background: #f7f7f9;
+    text-align: left;
+  }
+
+  .mobile-account-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-account-info small {
+    color: #bd900c;
+    font-weight: 700;
+  }
+}
+
+/* =========================
+   Mobile Home Layout
+   ========================= */
+
+@media (max-width: 600px) {
+
+  .home-page {
+    padding: 18px 14px 32px;
+  }
+
+  .home-hero {
+    padding: 24px 20px;
+    gap: 14px;
+    border-radius: 22px;
+    margin-bottom: 18px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+
+  .home-hero h1 {
+    font-size: clamp(36px, 10vw, 42px);
+  }
+
+  .home-intro {
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+
+  .home-actions {
+    margin-top: 18px;
+    gap: 10px;
+  }
+
+  .home-primary,
+  .home-secondary {
+    padding: 11px 15px;
+    font-size: 14px;
+  }
+
+  /* 책과 Bucky 이미지 크기 축소 */
+  .home-hero-art {
+    min-height: 120px;
+    margin-top: 0;
+    transform: none;
+  }
+
+  .book {
+    width: 120px;
+    height: 34px;
+    font-size: 12px;
+  }
+
+  .study-icon {
+    margin-left: -16px;
+    padding-bottom: 0;
+  }
+
+  .study-icon img {
+    width: 95px;
+    max-height: 110px;
+  }
+
+  /* 홈 기능 소개 카드 */
+  .home-feature-grid {
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .home-feature-card {
+    padding: 14px;
+    gap: 12px;
+    border-radius: 15px;
+  }
+
+  .home-feature-card h3 {
+    font-size: 15px;
+  }
+
+  .home-feature-card p {
+    font-size: 12px;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+
+  .feature-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 21px;
+  }
+
+  .recent-panel {
+    padding: 18px;
+  }
+
+  .section-heading h2 {
+    font-size: 18px;
+  }
+
+  .section-heading a {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* 모바일 계정 팝업 */
+  #dialog {
+    width: calc(100% - 28px);
+    max-width: 550px;
+    max-height: 85dvh;
+    padding: 22px;
+    overflow-y: auto;
+  }
+
+  .account-history {
+    padding: 12px;
+  }
+
+  .point-log {
+    min-width: 0;
+  }
+
+  .point-log li > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .point-log li > b {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+/* =========================
+   Admin Review Page
+   ========================= */
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.admin-stat {
+  padding: 24px;
+}
+
+.admin-stat strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.admin-stat:nth-child(2) strong {
+  color: #b77200;
+}
+
+.admin-review-card {
+  margin-bottom: 20px;
+}
+
+.admin-review-card h2 {
+  overflow-wrap: anywhere;
+}
+
+.admin-report-list {
+  margin-top: 24px;
+  padding: 18px;
+  background: #f8f9fb;
+  border: 1px solid #eceff3;
+  border-radius: 14px;
+}
+
+.admin-report-list h3 {
+  margin-bottom: 14px;
+}
+
+.admin-report-item {
+  padding: 14px;
+  margin-top: 10px;
+  background: white;
+  border: 1px solid #e5e6eb;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.admin-report-item small,
+.admin-report-item strong {
+  display: block;
+}
+
+.admin-report-item strong {
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.admin-report-item p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.admin-report-item p:empty {
+  display: none;
+}
+
+.admin-review-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.admin-review-actions .btn {
+  flex: 1;
+}
+
+.btn.admin-approve {
+  background: #fff1f1;
+  border-color: #f0c8c8;
+  color: #c90010;
+}
+
+.btn.admin-approve:hover {
+  background: #ffe0e0;
+}
+
+.admin-review-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: #78808e;
+}
+
+.admin-empty {
+  padding: 50px 24px;
+  text-align: center;
+}
+
+.admin-empty p {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .admin-stats {
+    gap: 10px;
+  }
+
+  .admin-stat {
+    padding: 16px;
+  }
+
+  .admin-stat strong {
+    font-size: 24px;
+  }
+
+  .admin-review-actions {
+    flex-direction: column;
+  }
+
+  .admin-report-list {
+    padding: 12px;
+  }
+}
+
+/* ===== Admin Shortcut ===== */
+
+.admin-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  padding: 10px 14px;
+  border: 1px solid #f0c8c8;
+  border-radius: 10px;
+  background: #fff1f1;
+
+  color: #c90010;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.admin-shortcut:hover {
+  background: #ffe0e0;
+}
+
+.admin-shortcut.active {
+  background: #ffe5e5;
+  border-color: #e9aaaa;
+}
+
+/* ===== Responsive Header Refinement ===== */
+
+/* 중간 크기 화면에서는 전체 로고 유지 */
+@media (min-width: 601px) and (max-width: 1200px) {
+  .brand-desktop {
+    display: inline-block;
+  }
+
+  .brand-mobile {
+    display: none;
+  }
+}
+
+/* 모바일에서는 Admin 아이콘만 표시 */
+@media (max-width: 600px) {
+  .admin-shortcut-label {
+    display: none;
+  }
+
+  .admin-shortcut {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .admin-shortcut svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .header {
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  .account {
+    gap: 8px;
+  }
+
+  .account-mobile {
+    max-width: 130px;
+  }
+}
+
+/* Compact admin button on smaller screens */
+
+@media (min-width: 601px) and (max-width: 1200px) {
+  .admin-shortcut {
+    padding: 7px 10px;
+    font-size: 12px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+
+  .admin-shortcut svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* ===== Responsive Hero Final Layout ===== */
+
+/* 중간 크기 화면 */
+@media (min-width: 601px) and (max-width: 900px) {
+
+  .home-hero {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 32px;
+  }
+
+  .home-hero-copy {
+    min-width: 0;
+  }
+
+  .home-hero-art {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    transform: none;
+  }
+
+  .book {
+    width: clamp(75px, 13vw, 130px);
+    height: 36px;
+    font-size: 11px;
+    padding: 0 16px 0 8px;
+  }
+
+  .study-icon {
+    margin-left: -12px;
+    padding: 0;
+  }
+
+  .study-icon img {
+    width: clamp(65px, 10vw, 105px);
+    height: auto;
+    max-height: 135px;
+  }
+
+  .home-actions {
+    gap: 8px;
+  }
+}
+
+
+/* 모바일 화면 */
+@media (max-width: 600px) {
+
+  .home-hero {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .home-hero-copy {
+    min-width: 0;
+  }
+
+  .home-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 56%;
+    padding-right: 0;
+    margin-top: 20px;
+    min-height: 100px;
+  }
+
+  .home-actions .btn {
+    width: 100%;
+    max-width: none;
+    font-size: 13px;
+  }
+
+  .home-hero-art {
+    position: absolute;
+    right: 20px;
+    bottom: 24px;
+
+    width: calc(44% - 28px);
+    min-height: 0;
+    margin: 0;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    transform: none;
+  }
+
+  .book-stack {
+    display: flex;
+    width: 46%;
+    min-width: 0;
+    margin-bottom: 6px;
+    transform: rotate(-3deg);
+  }
+
+  .book {
+    width: 100%;
+    height: clamp(14px, 4vw, 25px);
+    font-size: clamp(5px, 1.4vw, 8px);
+    padding: 0 5px 0 3px;
+    letter-spacing: 0;
+    border-radius: 3px 6px 6px 3px;
+    box-shadow: 0 3px 6px #00000010;
+  }
+
+  .book::before {
+    width: 2px;
+    left: 2px;
+    top: 2px;
+    bottom: 2px;
+  }
+
+  .book::after {
+    width: 4px;
+    right: 1px;
+    top: 2px;
+    bottom: 2px;
+  }
+
+  .book:nth-child(1) {
+    margin-left: 3px;
+  }
+
+  .book:nth-child(2) {
+    margin-left: -3px;
+  }
+
+  .book:nth-child(3) {
+    margin-left: 4px;
+  }
+
+  .study-icon {
+    width: 64%;
+    min-width: 0;
+    margin-left: -10%;
+    padding: 0;
+    transform: none;
+  }
+
+  .study-icon img {
+    width: 100%;
+    height: auto;
+    max-height: 105px;
+    object-fit: contain;
+  }
+}
+
+/* 아주 작은 모바일 화면 */
+@media (max-width: 360px) {
+
+  .book-stack {
+    display: none;
+  }
+
+  .study-icon {
+    width: 80%;
+    margin-left: 0;
+  }
+}
+
+/* ===== Responsive Brand Logo ===== */
+
+.brand-desktop > span {
+  color: #d93f45;
+}
+
+@media (max-width: 600px) {
+  .brand-desktop {
+    display: inline-block;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+  }
+
+  .brand-mobile {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-desktop {
+    display: none;
+  }
+
+  .brand-mobile {
+    display: inline-block;
+  }
+}
+
+.form-submit-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  margin-top: 0px;
+}
+
+.form-submit-actions > .btn {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+  align-self: flex-end;
+}
+
+/* 자료 요청 등록 버튼 위쪽 여백 */
+.request-submit-actions {
+  margin-top: 16px;
+}
+
+/* 신고 제출 버튼 위쪽 여백 */
+.report-submit-actions {
+  margin-top: 16px;
+}
+
+/* ===== Responsive My Library Tabs ===== */
+
+.library-tabs {
+  display: none;
+}
+
+@media (max-width: 850px) {
+
+  .library-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 5px;
+    margin-bottom: 20px;
+    background: #e9eaee;
+    border-radius: 14px;
+  }
+
+  .library-tab {
+    padding: 12px 6px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #78808e;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    word-break: keep-all;
+  }
+
+  .library-tab small {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .library-tab.active {
+    background: white;
+    color: #17191d;
+    box-shadow: 0 2px 5px #0000000d;
+  }
+
+  .library-tab.active small {
+    color: #c90010;
+  }
+
+  .library-sections {
+    display: block;
+  }
+
+  .library-sections > section {
+    display: none;
+  }
+
+  .library-sections[data-tab="0"] > section:nth-child(1),
+  .library-sections[data-tab="1"] > section:nth-child(2) {
+    display: block;
+  }
+
+  .library-sections .section-title {
+    display: none;
+  }
+}
+
+/* ===== Request Card Actions ===== */
+
+.request-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.request-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid #d9dce2;
+  color: #17191d;
+}
+
+.request-upload-btn:hover {
+  background: #f7f7f9;
+}
