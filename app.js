@@ -1,6 +1,18 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let user = null, courses = [], resources = [];
+let isAdmin = false;
+
+async function refreshAdminStatus() {
+  isAdmin = false;
+
+  try {
+    const result = await api('/admin/status');
+    isAdmin = result.is_admin === true;
+  } catch {
+    isAdmin = false;
+  }
+}
 let requestRows = [], requestLoadError = '', uploadRequest = null;
 let courseQuery = '', resourceQuery = '', busy = false;
 let points = null, libraryItems = [], myUploads = [];
@@ -45,7 +57,7 @@ async function api(path, options = {}) {
   const headers = new Headers(options.headers || {});
   if (token) headers.set('Authorization', `Bearer ${token}`);
   try { response = await fetch(`${CONFIG.apiBase}${path}`, {credentials:'include', ...options, headers}); }
-  catch { throw new Error('Cannot reach the server. Check that the backend is running.'); }
+  catch {throw new Error('Unable to connect to the server.');}
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 401 && path !== '/login' && path !== '/signup') {
@@ -62,7 +74,7 @@ async function api(path, options = {}) {
 
 /**
  * Data Loading Section **From API
- * 
+ *
  */
 const CONFIG = { apiBase: (window.STUDYSWAP_API_BASE || 'https://studyswap-backend-dp32.onrender.com').replace(/\/$/, '') };
 const shortDescription = c => String(c?.title || '');
@@ -83,14 +95,73 @@ async function refreshResources(courseId) {
 }
 
 // Shared application header shown on authenticated pages.
+function mobileName(name) {
+  const fullName = String(name || 'Account').trim();
+  const parts = fullName.split(/\s+/);
+
+  if (
+    parts.length >= 2 &&
+    /^[A-Za-z]/.test(parts[0])
+  ) {
+    return parts[0][0].toUpperCase()
+      + '.'
+      + parts[parts.length - 1];
+  }
+
+  return fullName;
+}
+
+function toggleMobileMenu(button, force) {
+  const header = button.closest('.header');
+
+  const opened = typeof force === 'boolean'
+    ? header.classList.toggle('menu-open', force)
+    : header.classList.toggle('menu-open');
+
+  button.setAttribute('aria-expanded', String(opened));
+  button.setAttribute(
+    'aria-label',
+    opened ? '메뉴 닫기' : '메뉴 열기'
+  );
+
+  button.innerHTML = opened
+    ? `<svg width="24" height="24"
+        viewBox="0 0 24 24"
+        fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18"/>
+       </svg>`
+    : `<svg width="24" height="24"
+        viewBox="0 0 24 24"
+        fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+       </svg>`;
+}
+
 function header(page) {
   const coursesActive = ['courses', 'course', 'resource', 'edit'].includes(page);
 
   return `
     <header class="header">
-      <a class="brand" href="#home">StudySwap</a>
+      <a class="brand" href="#home" aria-label="StudySwap Home">
+        <span class="brand-desktop">Study<span>Swap</span></span>
+        <span class="brand-mobile">S<span>S</span></span>
+      </a>
 
-      <nav class="nav">
+      <nav class="nav" id="main-nav">
+        <button
+          type="button"
+          class="mobile-account-card"
+          onclick="toggleMobileMenu(document.querySelector('.mobile-menu-toggle'), false); account();"
+        >
+          <span class="mobile-account-info">
+            <strong>${esc(user.name)}</strong>
+            <small>${points == null ? '—' : esc(points) + 'P'}</small>
+          </span>
+          <span>›</span>
+        </button>
+
         <a href="#home" class="${page === 'home' ? 'active' : ''}">Home</a>
         <a href="#courses" class="${coursesActive ? 'active' : ''}">Courses</a>
         <a href="#upload" class="${page === 'upload' ? 'active' : ''}">Upload</a>
@@ -100,7 +171,59 @@ function header(page) {
       </nav>
 
       <div class="account">
-        <button class="btn" id="account-button">${esc(user.name + pointLabel())}</button>
+
+        ${isAdmin ? `
+          <button
+            type="button"
+            aria-label="관리자 검토"
+            title="관리자 검토"
+            class="admin-shortcut ${page === 'admin' ? 'active' : ''}"
+            onclick="go('admin')">
+
+            <svg width="16" height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+
+            <span class="admin-shortcut-label">Admin</span>
+          </button>
+        ` : ''}
+
+        <button class="btn" id="account-button">
+
+          <span class="account-desktop">
+            ${esc(user.name + pointLabel())}
+          </span>
+
+          <span class="account-mobile">
+            ${esc(mobileName(user.name) + pointLabel())}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="mobile-menu-toggle"
+          aria-label="메뉴 열기"
+          aria-expanded="false"
+          aria-controls="main-nav"
+          onclick="toggleMobileMenu(this)"
+        >
+          <svg width="24" height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
       </div>
     </header>
   `;
@@ -183,9 +306,7 @@ function signupPage(){
 
         <p id="signup-error" class="error" role="alert"></p>
 
-        <button class="btn full" type="submit">
-          Sign up
-        </button>
+        <button class="btn dark" type="submit">Sign up</button>
 
         <p class="field">
           Already have an account?
@@ -327,7 +448,13 @@ function home() {
                                       ? '읽기자료'
                                       : r.resource_type === 'Lab'
                                         ? 'Lab 자료'
-                                         : esc(r.resource_type || '자료')
+                                        : r.resource_type === 'Lecture'
+                                          ? '강의 자료'
+                                          : r.resource_type === 'HW'
+                                            ? '숙제'
+                                            : r.resource_type === 'WorkSheet'
+                                              ? '학습지'
+                                              : esc(r.resource_type || '자료')
                       }
                     </span>
                   </a>
@@ -430,23 +557,16 @@ function coursesPage() {
             >
           </label>
 
-          <label class="field">
-            Description
-            <textarea
-              name="description"
-              rows="3"
-              placeholder="Brief course description"
-            ></textarea>
-          </label>
-
           <p
             id="course-create-error"
             class="error"
           ></p>
 
-          <button class="btn dark" type="submit">
-            Add course
-          </button>
+          <div class="form-submit-actions">
+            <button class="btn dark" type="submit">
+              Add course
+            </button>
+          </div>
 
         </form>
       </section>
@@ -482,14 +602,25 @@ function resourceRow(r) {
     <div class="resource-card-heading">
       <div class="grow">
         <h3 class="resource-title">
-          <span class="tag ${locked ? 'amber' : 'green'}">
-            ${locked ? esc(r.unlock_cost ?? 10) + 'P' : 'Unlocked'}
-         </span>
+          ${r.hideLockTag ? '' : `
+            <span class="tag resource-lock-tag ${locked ? 'amber' : 'green'}">
+              ${locked ? `
+                <svg width="14" height="14" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                ${esc(r.unlock_cost ?? 10)}P
+              ` : 'Unlocked'}
+            </span>
+          `}
           <a href="#resource/${route(r.id)}">${esc(r.title)}</a>
         </h3>
       <small>${esc(r.resource_type)} · ${esc(uploadedOn(r))}</small></div>
       ${locked
-        ? `<button class="btn dark" data-unlock-id="${esc(r.id)}" type="button">Unlock 
+        ? `<button class="btn dark" data-unlock-id="${esc(r.id)}" type="button">Unlock
       for ${esc(r.unlock_cost ?? 10)}P</button>`
         : `<a class="resource-view" href="#resource/${route(r.id)}">View →</a>`
       }
@@ -497,18 +628,66 @@ function resourceRow(r) {
 
   </article>`;
 }
-function libraryPage() {
-  const section = (title, rows, empty) => `<section class="section"><div class="section-title"><h2>${title}</h2><small>${rows.length} resources</small></div><div class="panel list">${rows.map(r => resourceRow({...r, locked: false})).join('') || `<div class="empty">${empty}</div>`}</div></section>`;
-  return `<main class="main narrow">
-    <div class="page-heading">
-      <h1>My Library</h1>
-    </div>
 
-  <div class="library-sections">
-    ${section('내가 업로드한 자료', myUploads, '아직 업로드한 자료가 없습니다.')}
-    ${section('잠금 해제한 자료', libraryItems, '아직 잠금 해제한 자료가 없습니다.')}
-  </div>
-</main>`;
+function libraryPage() {
+  const section = (title, rows, empty) => `
+    <section class="section">
+      <div class="section-title">
+        <h2>${title}</h2>
+        <small>${rows.length} resources</small>
+      </div>
+
+      <div class="panel list">
+        ${rows.map(r => resourceRow({
+          ...r,
+          locked: false,
+          hideLockTag: true
+        })).join('') || `<div class="empty">${empty}</div>`}
+      </div>
+    </section>
+  `;
+
+  return `
+    <main class="main narrow">
+      <div class="page-heading">
+        <h1>My Library</h1>
+      </div>
+
+      <div class="library-tabs">
+        <button
+          type="button"
+          class="library-tab active"
+          onclick="switchLibraryTab(0)">
+          내가 업로드한 자료
+          <small>${myUploads.length} resources</small>
+        </button>
+
+        <button
+          type="button"
+          class="library-tab"
+          onclick="switchLibraryTab(1)">
+          잠금 해제한 자료
+          <small>${libraryItems.length} resources</small>
+        </button>
+      </div>
+
+      <div class="library-sections" data-tab="0">
+        ${section('내가 업로드한 자료', myUploads, '아직 업로드한 자료가 없습니다.')}
+        ${section('잠금 해제한 자료', libraryItems, '아직 잠금 해제한 자료가 없습니다.')}
+      </div>
+    </main>
+  `;
+}
+
+function switchLibraryTab(index) {
+  const sections = $('.library-sections');
+  if (!sections) return;
+
+  sections.dataset.tab = String(index);
+
+  document.querySelectorAll('.library-tab').forEach((button, i) => {
+    button.classList.toggle('active', i === index);
+  });
 }
 
 // Global request board: requests from every course, with a course picker for new requests.
@@ -519,7 +698,11 @@ function requestsPage() {
       <label class="field">강의<select name="course_id" required>${options}</select></label>
       <label class="field">요청 내용<textarea name="content" required rows="3" placeholder="Midterm 2 practice problems 있으신 분 올려주세요."></textarea></label>
       <p id="request-error" class="error" role="alert"></p>
-      <button class="btn dark" type="submit">요청 등록</button>
+      <div class="form-submit-actions request-submit-actions">
+        <button class="btn dark" type="submit">
+          요청 등록
+        </button>
+      </div>
     </form>
     <div class="request-toolbar"><label>상태 <select id="request-filter"><option value="all">전체</option><option value="open">요청 중</option><option value="fulfilled">해결됨</option></select></label></div>
     <div id="request-results" aria-live="polite"></div></main>`;
@@ -532,8 +715,61 @@ async function loadAllRequests() {
 }
 // Course Detail page: resources, filters, and upload link.
 function coursePage(id) {
-  const c = courseBy(id); if (!c) return notFound();
-  return `<main class="main narrow"><div class="breadcrumb"><a href="#courses">Courses</a> / ${esc(code(c))}</div><div class="row between page-heading"><div><h1>${esc(code(c))}</h1><p>${esc(shortDescription(c))}</p></div><a class="btn dark" href="#upload/${route(c.id)}">Upload for this course</a></div><div class="section-title"><h2>Resources</h2></div><div class="search"><input id="resource-search" aria-label="Search resources" placeholder="Search resources" value="${esc(resourceQuery)}"></div><div class="panel list" id="resource-results"></div></main>`;
+  const c = courseBy(id);
+
+  if (!c) {
+    return notFound();
+  }
+
+  return `
+    <main class="main narrow">
+      <div class="breadcrumb">
+        <a href="#courses">Courses</a> / ${esc(code(c))}
+      </div>
+
+      <div class="row between page-heading">
+        <div>
+          <h1>${esc(code(c))}</h1>
+          <p>${esc(shortDescription(c))}</p>
+        </div>
+
+        <a
+          class="btn dark"
+          href="#upload/${route(c.id)}"
+        >
+          Upload for this course
+        </a>
+      </div>
+
+      <div class="section-title">
+        <h2>Resources</h2>
+      </div>
+
+
+      <div class="resource-toolbar">
+        <div class="search">
+          <input
+            id="resource-search"
+            aria-label="Search resources"
+            placeholder="Search resources"
+            value="${esc(resourceQuery)}"
+            >
+        </div>
+
+        <select id="resource-sort" aria-label="Sort resources">
+          <option value="newest">최신순</option>
+          <option value="oldest">오래된순</option>
+          <option value="title-asc">제목 A → Z</option>
+          <option value="title-desc">제목 Z → A</option>
+        </select>
+      </div>
+
+      <div
+        class="panel list"
+        id="resource-results"
+      ></div>
+    </main>
+  `;
 }
 
 function showRequests() {
@@ -553,7 +789,27 @@ function showRequests() {
       <div class="row between wrap">
         <span class="tag ${done ? 'green' : 'amber'}">${done ? '해결됨' : '요청 중'}</span><small>${esc(code(courseBy(r.course_id)))} · ${esc(r.requester || 'Anonymous')}${Number.isNaN(date.getTime()) ? '' : ' · ' + esc(date.toLocaleDateString())}</small></div>
       <p class="request-content">${esc(r.content)}</p>
-      ${done ? (r.fulfilled_resource_id != null ? `<a class="btn" href="#resource/${route(r.fulfilled_resource_id)}">업로드된 자료 보기</a>` : '<small>연결된 자료가 없습니다.</small>') : `<a class="btn dark" href="#upload/${route(r.course_id)}/${route(r.id)}">자료 올리기</a>`}
+      <div class="request-card-actions">
+        ${done
+          ? (r.fulfilled_resource_id != null
+            ? `<a class="btn" href="#resource/${route(r.fulfilled_resource_id)}">업로드된 자료 보기</a>`
+            : '<small>연결된 자료가 없습니다.</small>')
+          : `<a class="btn request-upload-btn" href="#upload/${route(r.course_id)}/${route(r.id)}">
+              <svg width="16" height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M12 16V3M7 8l5-5 5 5"/>
+                <path d="M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>
+              </svg>
+              자료 올리기
+            </a>`
+        }
+      </div>
     </article>`;
   }).join('') || '<div class="panel empty">해당하는 요청이 없습니다.</div>';
 }
@@ -581,6 +837,222 @@ function bindRequests() {
   };
 }
 
+function adminPage() {
+  if (!isAdmin) {
+    return `
+      <main class="main narrow">
+        <div class="panel empty">
+          <h2>Access denied</h2>
+          <p>관리자만 접근할 수 있습니다.</p>
+          <a href="#home" class="btn">Home</a>
+        </div>
+      </main>
+    `;
+  }
+
+  return `
+    <main class="main narrow admin-page">
+
+      <div class="page-heading">
+        <h1>관리자 검토</h1>
+        <p>신고가 누적된 학습 자료를 검토하고 처리합니다.</p>
+      </div>
+
+      <div id="admin-results">
+        <div class="panel">
+          신고 내역을 불러오는 중...
+        </div>
+      </div>
+
+    </main>
+  `;
+}
+
+
+async function loadAdminReports() {
+  const node = $('#admin-results');
+
+  if (!node || !isAdmin) return;
+
+  try {
+    const result = await api('/admin/reports/review');
+    const rows = listData(result, 'reports');
+
+    if (!node.isConnected) return;
+
+    const totalReports = rows.reduce(
+      (sum, item) => sum + Number(item.report_count || 0),
+      0
+    );
+
+    node.innerHTML = `
+      <div class="admin-stats">
+
+        <div class="panel admin-stat">
+          <small>검토 대기 자료</small>
+          <strong>${rows.length}건</strong>
+        </div>
+
+        <div class="panel admin-stat">
+          <small>누적 신고</small>
+          <strong>${totalReports}건</strong>
+        </div>
+
+      </div>
+
+      ${rows.map(item => {
+        const r = item.resource;
+
+        return `
+          <article class="panel admin-review-card">
+
+            <div class="row between">
+              <span class="tag amber">검토 대기</span>
+              <strong>신고 ${esc(item.report_count)}건</strong>
+            </div>
+
+            <h2 class="section">${esc(r.title)}</h2>
+
+            <p>
+              ${esc(r.course || '')}
+              · ${esc(r.resource_type || '')}
+            </p>
+
+            <p>${esc(r.description || '')}</p>
+
+            ${r.pdf_path ? `
+              <button class="btn"
+                onclick="openAdminPDF(${Number(r.id)})">
+                PDF 확인하기
+              </button>
+            ` : '<p>첨부된 PDF가 없습니다.</p>'}
+
+            <div class="admin-report-list">
+              <h3>신고 내역</h3>
+
+              ${(item.reports || []).map((report, i) => `
+                <div class="admin-report-item">
+                  <small>신고 ${i + 1}</small>
+                  <strong>${esc(report.reason)}</strong>
+                  <p>${esc(report.details || '')}</p>
+                </div>
+              `).join('')}
+
+            </div>
+
+            <div class="admin-review-actions">
+
+              <button
+                class="btn admin-approve"
+                onclick="reviewReport(${Number(r.id)}, true, this)">
+                신고 승인 · 자료 제거
+              </button>
+
+              <button
+                class="btn"
+                onclick="reviewReport(${Number(r.id)}, false, this)">
+                신고 거절 · 자료 복구
+              </button>
+
+            </div>
+
+            <p class="admin-review-note">
+              신고 승인 시 관련 포인트 환불 및 회수가 진행됩니다.
+            </p>
+
+          </article>
+        `;
+      }).join('') || `
+        <div class="panel admin-empty">
+          <h2>검토 대기 자료가 없습니다.</h2>
+          <p>현재 처리할 신고가 없습니다.</p>
+        </div>
+      `}
+    `;
+
+  } catch (error) {
+    if (node.isConnected) {
+      node.innerHTML = `
+        <div class="panel">
+          <p class="error">${esc(error.message)}</p>
+          <button class="btn" onclick="loadAdminReports()">
+            다시 불러오기
+          </button>
+        </div>
+      `;
+    }
+  }
+}
+
+async function openAdminPDF(id) {
+  const tab = window.open('about:blank', '_blank');
+
+  if (!tab) {
+    toast('팝업 차단을 해제해주세요.');
+    return;
+  }
+
+  tab.opener = null;
+
+  try {
+    const result = await api(
+      '/admin/resources/' + route(id) + '/pdf'
+    );
+
+    tab.location.href = result.url;
+
+  } catch (error) {
+    tab.close();
+    toast(error.message);
+  }
+}
+
+
+async function reviewReport(id, approved, button) {
+  if (busy) return;
+
+  const message = approved
+    ? '신고를 승인하시겠습니까?\n자료 제거 및 포인트 환불·회수가 진행됩니다.'
+    : '신고를 거절하시겠습니까?\n자료가 정상 상태로 복구됩니다.';
+
+  if (!confirm(message)) return;
+
+  busy = true;
+
+  const card = button.closest('.admin-review-card');
+  const buttons = card.querySelectorAll('button');
+
+  buttons.forEach(b => b.disabled = true);
+
+  try {
+    const action = approved
+      ? 'approve-report'
+      : 'reject-report';
+
+    await api(
+      '/admin/resources/' + route(id) + '/' + action,
+      { method: 'POST' }
+    );
+
+    toast(
+      approved
+        ? '신고가 승인되었습니다.'
+        : '신고가 거절되었습니다.'
+    );
+
+    if (location.hash === '#admin') {
+      await render();
+    }
+
+  } catch (error) {
+    toast(error.message);
+
+  } finally {
+    busy = false;
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+
 function helpPage(id) {
   const options = libraryItems.map(r => `<option value="${esc(r.id)}" ${String(r.id) === String(id) ? 'selected' : ''}>${esc(r.title)}</option>`).join('');
   return `<main class="main narrow"><div class="page-heading"><h1>Help</h1></div>
@@ -590,7 +1062,13 @@ function helpPage(id) {
         <label class="field">자료<select name="resource_id" required>${options}</select></label>
         <label class="field">사유<input name="reason" required></label>
         <label class="field">상세 내용 (선택)<textarea name="details" rows="3"></textarea></label>
-        <p class="error" role="alert"></p><button class="btn dark" type="submit">신고 제출</button>
+        <p class="error" role="alert"></p>
+
+        <div class="form-submit-actions report-submit-actions">
+          <button class="btn dark" type="submit">
+            신고 제출
+          </button>
+        </div>
       </form>` : '<p>신고할 수 있는 잠금 해제 자료가 없습니다.</p>'}
     </section></main>`;
 }
@@ -620,9 +1098,48 @@ function bindHelp() {
 // Course Detail page: filters the fetched course resources by title.
 // 특정 수업에 등록된 자료들을 list 형식으로 저장한 뒤 인터페이스에 나열함
 function showResources(id) {
-  const list = resources.filter(r => String(r.course_id) === String(id) && String(r.title || '').toLowerCase().includes(resourceQuery.toLowerCase()))
-    .sort((a, b) => Number(a.locked === true) - Number(b.locked === true));
-  $('#resource-results').innerHTML = list.map(resourceRow).join('') || '<div class="empty">No resources to display.</div>';
+  const sort = $('#resource-sort')?.value || 'newest';
+
+  const list = resources
+    .filter(
+      r =>
+        String(r.course_id) === String(id) &&
+        String(r.title || '')
+          .toLowerCase()
+          .includes(resourceQuery.toLowerCase())
+    )
+    .sort((a, b) => {
+      // Unlock된 자료는 항상 위에 유지
+      const lockOrder =
+        Number(a.locked === true) - Number(b.locked === true);
+
+      if (lockOrder !== 0) {
+        return lockOrder;
+      }
+
+      if (sort === 'oldest') {
+        return new Date(a.created_at) - new Date(b.created_at);
+      }
+
+      if (sort === 'title-asc') {
+        return String(a.title || '').localeCompare(
+          String(b.title || '')
+        );
+      }
+
+      if (sort === 'title-desc') {
+        return String(b.title || '').localeCompare(
+          String(a.title || '')
+        );
+      }
+
+      // 기본: 최신순
+      return new Date(b.created_at) - new Date(a.created_at);
+    });
+
+  $('#resource-results').innerHTML =
+    list.map(resourceRow).join('') ||
+    '<div class="empty">No resources to display.</div>';
 }
 
 // Resource Detail page: metadata, purchase button, or download link.
@@ -641,7 +1158,18 @@ function resourcePage(id) {
 
       <section class="panel">
         <span class="tag">${esc(r.resource_type)}</span>
-        <span class="tag ${r.locked ? 'amber' : 'green'}">${r.locked ? '🔒 ' + esc(r.unlock_cost ?? 10) + 'P' : 'Unlocked'}</span>
+        <span class="tag resource-lock-tag ${r.locked ? 'amber' : 'green'}">
+          ${r.locked ? `
+            <svg width="14" height="14" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            ${esc(r.unlock_cost ?? 10)}P
+          ` : 'Unlocked'}
+        </span>
 
         <h1 class="section">
           ${esc(r.title)}
@@ -714,17 +1242,25 @@ function resourcePage(id) {
           <div>
             <strong>Ask Me!</strong>
             <small>해당 자료를 기반으로 답변합니다.</small>
+            <small>한국어 · 영어 질문 및 답변 지원</small>
           </div>
 
           <div class="chatbot-actions">
             <button
               type="button"
               id="chatbot-reset"
-              class="chatbot-close chatbot-reset"
-              aria-label="대화 초기화"
-              title="대화 초기화"
+              class="chatbot-reset"
+              aria-label="새 대화 시작"
+              title="현재 대화 초기화"
             >
-              ↻
+              <svg width="15" height="15" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                <path d="M12 7v6M9 10h6"/>
+              </svg>
+              새 대화
             </button>
 
             <button
@@ -736,8 +1272,8 @@ function resourcePage(id) {
               ✕
             </button>
           </div>
-        </div> 
-        
+        </div>
+
         <div id="chat-messages" class="chat-messages">
           <div class="chat-message bot-message intro-message">
             이 자료에 대해 궁금한 내용을 질문해보세요!
@@ -778,7 +1314,7 @@ function resourceForm(id, editing = false) {
   const r = editing ? resourceBy(id) : null;
   if (editing && !r) return notFound();
   const selected = r?.course_id ?? id;
-  const types = [...new Set(['Notes','Study guide','Syllabus','Cheatsheet','Practice exam','Old exam','PPT','Reading material','Lab',...(r?.resource_type ? [r.resource_type] : [])])];
+  const types = [...new Set(['Notes','Study guide','Syllabus','Cheatsheet','Practice exam','Old exam','PPT','Reading material','Lab','Lecture','HW','Worksheet',...(r?.resource_type ? [r.resource_type] : [])])];
 return `
   <main class="main narrow">
 
@@ -851,9 +1387,11 @@ return `
         </label>
         <p id="form-error" class="error" role="alert"></p>
 
-        <button class="btn dark field" type="submit">
-          ${editing ? 'Save changes' : 'Create resource'}
-        </button>
+        <div class="form-submit-actions">
+          <button class="btn dark field" type="submit">
+            ${editing ? 'Save changes' : 'Create resource'}
+          </button>
+        </div>
 
       </form>
     </section>
@@ -871,9 +1409,20 @@ const POINT_REASONS = {signup_bonus: '가입 보너스', resource_upload: '자�
 async function account() {
   $('#dialog-body').innerHTML = `<h2>${esc(user.name)}</h2><p>${esc(user.email)}</p>
     <p class="points-gold">Points: ${points === null ? '-' : esc(points)}P</p>
-    <h3>포인트 내역</h3><ul class="point-log" id="point-log"><li class="muted">불러오는 중...</li></ul>
-    <button class="btn" id="logout-button">Log out</button>`;
+    <div class="account-history">
+      <h3>포인트 내역</h3>
+      <ul class="point-log" id="point-log">
+        <li class="muted">불러오는 중...</li>
+      </ul>
+    </div>
+    <button class="account-close" id="account-close" aria-label="Close">×</button>
+    <button class="account-logout" id="logout-button">Log out</button>`;
+
   $('#dialog').showModal();
+  $('#account-close').onclick = () => {
+    $('#dialog').close();
+  };
+
   api('/me/point-transactions').then(data => {
     const rows = listData(data, 'transactions');
     $('#point-log').innerHTML = rows.map(t => {
@@ -883,8 +1432,15 @@ async function account() {
     }).join('') || '<li class="muted">내역이 없습니다.</li>';
   }).catch(() => { const log = $('#point-log'); if (log) log.innerHTML = '<li class="muted">내역을 불러올 수 없습니다.</li>'; });
   $('#logout-button').onclick = () => {
-    sessionStorage.removeItem('studyswap-access-token'); sessionStorage.removeItem('studyswap-user');
-    user = null; courses = []; resources = []; $('#dialog').close(); go('login');
+    sessionStorage.removeItem('studyswap-access-token');
+    sessionStorage.removeItem('studyswap-user');
+
+    user = null;
+    isAdmin = false;
+    courses = [];
+    resources = [];
+    $('#dialog').close();
+    go('login');
   };
 }
 
@@ -945,6 +1501,7 @@ async function render() {
   }
 
   await refreshPoints();
+  await refreshAdminStatus();
   if (page === 'library') {
     await refreshLibrary();
     courses = listData(await api('/courses'), 'courses');
@@ -984,9 +1541,24 @@ async function render() {
   if (version !== renderVersion) return;
 
 
-    const pages = {home, courses: coursesPage, course: () => coursePage(id), resource: () => resourcePage(id), upload: () => uploadPage(id), edit: () => editPage(id), library: libraryPage, requests: requestsPage, help: () => helpPage(id)};
+    const pages = {
+      home, courses: coursesPage,
+      course: () => coursePage(id),
+      resource: () => resourcePage(id),
+      upload: () => uploadPage(id),
+      edit: () => editPage(id),
+      library: libraryPage,
+      requests: requestsPage,
+      help: () => helpPage(id),
+      admin: adminPage
+    };
+
     $('#app').innerHTML = header(page) + (pages[page] || notFound)();
     $('#account-button').onclick = account;
+
+    if (page === 'admin' && isAdmin) {
+      loadAdminReports();
+    }
 
     if (page === 'courses') {
       showCourses();
@@ -1007,7 +1579,7 @@ async function render() {
           toggleAddCourse.classList.add('active-add');
         }
     };
-      
+
       $('#course-search').onsubmit = e => {
          e.preventDefault();
          courseQuery = new FormData(e.target).get('q');
@@ -1033,10 +1605,9 @@ async function render() {
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-              subject: String(form.get('subject')).trim(),
-              course_number: String(form.get('course_number')).trim(),
-              title: String(form.get('title')).trim(),
-              description: String(form.get('description') || '').trim()
+            subject: String(form.get('subject')).trim(),
+            course_number: String(form.get('course_number')).trim(),
+            title: String(form.get('title')).trim()
           })
         });
 
@@ -1047,7 +1618,7 @@ async function render() {
         toast('Course added successfully.');
 
         if (createdCourse?.id) {
-          go('course/' + route(createdCourse.id));} 
+          go('course/' + route(createdCourse.id));}
           else {render();}
 
       } catch(error) {
@@ -1055,12 +1626,12 @@ async function render() {
       } finally {
         busy = false;
         button.disabled = false;
-        button.textContent = 'Add course';   
+        button.textContent = 'Add course';
       }
     };
   }
 
-    
+
     if (page === 'requests') bindRequests();
     if (page === 'help') bindHelp();
     if (page === 'library') bindResourceCards();
@@ -1069,6 +1640,14 @@ async function render() {
       bindResourceCards();
       $('#resource-search').oninput = e => {resourceQuery = e.target.value; showResources(id); bindResourceCards();};
     }
+    const resourceSort = $('#resource-sort');
+
+    if (resourceSort) {
+      resourceSort.onchange = () => {
+        showResources(id);
+      };
+    }
+
     if ($('#resource-form')) $('#resource-form').onsubmit = e => saveResource(e, page === 'edit' ? id : null);
     if ($('#delete-button')) $('#delete-button').onclick = async e => {
       if (busy || !window.confirm('Delete this resource? This cannot be undone.')) return;
